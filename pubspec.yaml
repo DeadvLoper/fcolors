@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  image: ^4.6.0
 
 dev_dependencies:
   flutter_test:
@@ -20,4 +21,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/images/hue_gradient.png
+    - assets/images/saturation_value_gradient.png
+    - assets/images/scr.png
   
