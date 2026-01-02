@@ -1,13 +1,11 @@
-import 'dart:ui';
-
 import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
-import 'package:fcolors/ui/widgets/widget_hue_bar.dart';
 import 'package:flutter/material.dart' hide Image;
 
+const double maxHeightSatValBox = 256;
+const double maxWidthSatValBox = 256;
+
 class WidgetSaturationBox extends StatefulWidget {
-  const WidgetSaturationBox({super.key, required this.onColorChanged});
-  final void Function(Color selectedColor) onColorChanged;
+  const WidgetSaturationBox({super.key});
 
   @override
   State<WidgetSaturationBox> createState() => _WidgetSaturationBoxState();
@@ -16,50 +14,70 @@ class WidgetSaturationBox extends StatefulWidget {
 class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
   Offset _offset = Offset.zero;
 
-  Size get _screenDimensions => MediaQuery.of(context).size;
-  double get _boxWidth => (_screenDimensions.width - (hueBarWidth - 21));
-
-  Image? image;
-  Future<void> _loadImage() async {
-    image = await loadAssetImage('assets/images/saturation_value_gradient.png');
-    setState(() {});
-  }
-
-  set offset(Offset offset) => setState(() {
+  void _updatePosition(Offset offset) {
     _offset = offset;
-  });
+    ControllerColor.of(context).updateColorValueAndSaturation(offset);
+  }
 
   @override
   void initState() {
-    _loadImage();
+    /// Set default values so saturation
+    /// and value are max by default
+    _offset = Offset(maxWidthSatValBox, maxHeightSatValBox);
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
-    final Color color = ControllerColor.of(context).color;
-    return GestureDetector(
-      child: Container(
-        constraints: BoxConstraints(maxHeight: 256),
-        width: _boxWidth,
-        decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: Colors.white),
-        ),
-        child: image == null
-            ? Center(child: CircularProgressIndicator())
-            : GestureDetector(
-                onTapUp: (details) {
-                  offset = details.localPosition;
-                },
-                child: CustomPaint(
-                  painter: PaintCustomImage(
-                    image: image!,
-                    thumbOffset: _offset,
-                    thumbSize: Size(15, 15),
+    final ControllerColorState state = ControllerColor.of(context);
+    return SizedBox(
+      height: 256,
+      width: 256,
+      child: Stack(
+        children: [
+          GestureDetector(
+            onTapUp: (details) {
+              _updatePosition(details.localPosition);
+            },
+            onVerticalDragUpdate: (details) {
+              _updatePosition(details.localPosition);
+            },
+            onHorizontalDragUpdate: (details) {
+              _updatePosition(details.localPosition);
+            },
+            child: Container(
+              width: 256,
+              height: 256,
+              decoration: BoxDecoration(
+                color: state.fullHueColor,
+                image: const DecorationImage(
+                  fit: BoxFit.fill,
+                  image: AssetImage(
+                    'assets/images/saturation_value_gradient.png',
                   ),
                 ),
               ),
+            ),
+          ),
+          Positioned(
+            top: roundTo(_offset.dy, 246, 0),
+            left: roundTo(_offset.dx, 246, 0),
+            child: Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey,
+                    blurRadius: 10,
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

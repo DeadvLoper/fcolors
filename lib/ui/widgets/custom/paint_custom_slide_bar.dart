@@ -2,34 +2,26 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart' hide Image;
 
-class PaintCustomImage extends CustomPainter {
-  final Offset thumbOffset;
-  final Size thumbSize;
-  final Image image;
-
-  PaintCustomImage({
-    required this.image,
-    required this.thumbOffset,
-    required this.thumbSize,
+class CustomPainterImpl extends CustomPainter {
+  const CustomPainterImpl({
+    required this.paints,
+    required this.shouldRepaintCanvas,
+    this.onHit,
   });
+  final void Function(Canvas, Size) paints;
+  final void Function(Offset)? onHit;
+  final bool shouldRepaintCanvas;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawImage(image, Offset.zero, Paint());
-
-    final Rect rect = thumbOffset & thumbSize;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
-    );
-  }
+  void paint(Canvas canvas, Size size) => paints(canvas, size);
 
   @override
-  bool shouldRepaint(PaintCustomImage oldState) {
-    return thumbOffset != oldState.thumbOffset;
+  bool shouldRepaint(CustomPainterImpl oldState) => shouldRepaintCanvas;
+
+  @override
+  bool? hitTest(Offset position) {
+    onHit == null ? () {} : onHit!(position);
+    return true;
   }
 }
 

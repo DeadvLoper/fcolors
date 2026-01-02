@@ -3,8 +3,9 @@ import 'package:fcolors/ui/widgets/button_expandable.dart';
 import 'package:fcolors/ui/widgets/widget_color_values_bar.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 import 'package:fcolors/ui/widgets/widget_hue_bar.dart';
+import 'package:fcolors/ui/widgets/widget_opacity_bar.dart';
 import 'package:fcolors/ui/widgets/widget_saturation_box.dart';
-import 'package:fcolors/utils/color_spaces.dart';
+import 'package:fcolors/utils/enum_color_models.dart';
 import 'package:flutter/material.dart';
 
 class PageColorPicker extends StatefulWidget {
@@ -50,16 +51,9 @@ class _PageState extends State<PageColorPicker> {
   }
 
   Widget _buildColorHueAndSaturationWidget() {
-    return Row(
-      children: [
-        WidgetSaturationBox(
-          onColorChanged: (newColor) {
-            ControllerColor.of(context).color = newColor;
-          },
-        ),
-        const SizedBox(width: 5),
-        const WidgetHueBar(),
-      ],
+    return const Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [WidgetSaturationBox(), WidgetHueBar(), WidgetOpacityBar()],
     );
   }
 
@@ -71,28 +65,13 @@ class _PageState extends State<PageColorPicker> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          WidgetColorViewBox(
-            hex:
-                "#${state.color.toARGB32().toRadixString(16).substring(2).toUpperCase()}",
-          ),
+          WidgetColorViewBox(color: state.color),
           const SizedBox(width: 5),
           Column(
             children: [
-              WidgetColorValuesBar(
-                colorSpace: RGB(
-                  r: state.color.r * 255,
-                  g: state.color.g * 255,
-                  b: state.color.b * 255,
-                ),
-              ),
+              WidgetColorValuesBar(),
               const SizedBox(height: 5),
-              WidgetColorValuesBar(
-                colorSpace: HSV(
-                  h: ControllerColor.of(context).hsvColor.hue,
-                  s: ControllerColor.of(context).hsvColor.saturation,
-                  v: ControllerColor.of(context).hsvColor.value,
-                ),
-              ),
+              WidgetColorValuesBar(),
             ],
           ),
         ],

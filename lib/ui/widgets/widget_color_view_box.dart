@@ -2,12 +2,11 @@ import 'package:fcolors/controller/controller_color.dart';
 import 'package:flutter/material.dart';
 
 class WidgetColorViewBox extends StatelessWidget {
-  const WidgetColorViewBox({super.key, required this.hex});
-  final String hex;
+  const WidgetColorViewBox({super.key, required this.color});
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = ControllerColor.of(context).color;
     return Stack(
       children: [
         Container(
@@ -15,13 +14,7 @@ class WidgetColorViewBox extends StatelessWidget {
           width: 80,
           decoration: BoxDecoration(
             color: color,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.shade100,
-                spreadRadius: 5,
-                blurRadius: 10,
-              ),
-            ],
+            border: Border.all(color: Colors.white),
           ),
         ),
         Positioned(
@@ -29,11 +22,11 @@ class WidgetColorViewBox extends StatelessWidget {
           left: 0,
           right: 0,
           child: Text(
-            hex,
+            "#${color.toARGB32().toRadixString(16).toUpperCase()}",
             style: TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
-              fontSize: 15,
+              fontSize: 12,
               shadows: [
                 BoxShadow(color: Colors.black, spreadRadius: 3, blurRadius: 3),
               ],

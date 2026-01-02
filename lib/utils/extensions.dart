@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
 
 extension Pallete on List<Color> {
   /// Generate a list of colors between two colors
@@ -25,5 +26,17 @@ extension Pallete on List<Color> {
       );
     }
     return palette;
+  }
+}
+
+extension PixelToColor on img.Pixel {
+  Color toMaterialColor() {
+    final img.Pixel pixel = current;
+    return Color.fromARGB(
+      pixel.a.toInt(),
+      pixel.r.toInt(),
+      pixel.g.toInt(),
+      pixel.b.toInt(),
+    );
   }
 }

@@ -26,12 +26,13 @@ class WidgetHueBar extends StatefulWidget {
 }
 
 class _HueBarState extends State<WidgetHueBar> {
-  Offset offset = Offset.zero;
+  Offset _lastOffset = Offset.zero;
+  Offset _offset = Offset.zero;
   void _updateOffset(DragUpdateDetails details) {
-    offset = Offset(details.localPosition.dx, details.localPosition.dy);
+    _offset = Offset(details.localPosition.dx, details.localPosition.dy);
     setState(() {});
-
-    ControllerColor.of(context).updateColorFromOffset(offset);
+    _lastOffset = _offset;
+    ControllerColor.of(context).updateColorFromOffset(_offset);
   }
 
   Image? image;
@@ -74,10 +75,22 @@ class _HueBarState extends State<WidgetHueBar> {
         child: CustomPaint(
           painter: image == null
               ? null
-              : PaintCustomImage(
-                  backgroundHueBarImage: image!,
-                  thumbOffset: Offset(0, roundTo(offset.dy, 251, 0)),
-                  thumbSize: Size(32, 5),
+              : CustomPainterImpl(
+                  onHit: (pos) {},
+                  paints: (canvas, size) {
+                    canvas.drawImage(image!, Offset.zero, Paint());
+
+                    final Rect rect =
+                        Offset(0, roundTo(_offset.dy, 251, 0)) & Size(32, 5);
+                    canvas.drawRect(
+                      rect,
+                      Paint()
+                        ..color = Colors.white
+                        ..style = PaintingStyle.stroke
+                        ..strokeWidth = 3,
+                    );
+                  },
+                  shouldRepaintCanvas: _offset != _lastOffset,
                 ),
         ),
       ),

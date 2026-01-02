@@ -1,10 +1,9 @@
 import 'package:fcolors/controller/controller_color.dart';
 import 'package:flutter/material.dart';
-import 'package:fcolors/utils/color_spaces.dart';
+import 'package:fcolors/utils/enum_color_models.dart';
 
 class WidgetColorValuesBar extends StatefulWidget {
-  const WidgetColorValuesBar({required this.colorSpace, super.key});
-  final ColorSpace colorSpace;
+  const WidgetColorValuesBar({super.key});
 
   @override
   State<StatefulWidget> createState() => _ColorValuesBarState();
@@ -40,13 +39,10 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
   }
 
   List<Widget> _buildChildren() {
-    return [
-      for (final ChannelValue channelValue in widget.colorSpace.colorChannels())
-        _buildChild(channelValue),
-    ];
+    return [];
   }
 
-  Widget _buildChild(ChannelValue channelValue) {
+  Widget _buildChild() {
     return Container(
       margin: EdgeInsets.only(right: 5),
       decoration: BoxDecoration(
@@ -59,11 +55,10 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           Text(
-            channelValue.channel,
+           'd', 
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
           ),
           const SizedBox(width: 5),
-          _decoratedText(channelValue.value.toStringAsFixed(1).padLeft(5, '0')),
         ],
       ),
     );
@@ -82,82 +77,10 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
 
   Widget _buildEditButton() {
     return GestureDetector(
-      onTap: () => _showBottomSheet(),
       child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Icon(Icons.edit, color: Colors.white),
       ),
     );
-  }
-
-  void _showBottomSheet() {
-    showModalBottomSheet(
-      enableDrag: true,
-      showDragHandle: true,
-      context: context,
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  for (final ChannelValue channel
-                      in widget.colorSpace.colorChannels())
-                    SizedBox(
-                      width:
-                          (_size.width /
-                              widget.colorSpace.colorChannels().length) -
-                          16,
-                      child: TextField(
-                        keyboardType: TextInputType.numberWithOptions(),
-                        onChanged: (value) {
-                          _onChanged(value, channelId: channel.channelId);
-                        },
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(),
-                          label: Text(channel.channel.toUpperCase()),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              Text('Channels will be updated as you make changes.'),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _onChanged(String value, {required Channels channelId}) {
-    final double? n = double.tryParse(value);
-    if (n == null) return;
-
-    // Max and Min check
-    final ControllerColorState state = ControllerColor.of(context);
-    switch (channelId) {
-      case Channels.r:
-        if (n < 0 || n > 255) return;
-        state.color = state.color.withRed(n.round());
-      case Channels.g:
-        if (n < 0 || n > 255) return;
-        state.color = state.color.withGreen(n.round());
-      case Channels.b:
-        if (n < 0 || n > 255) return;
-        state.color = state.color.withBlue(n.round());
-      case Channels.h:
-        if (n < 0 || n > 360) return;
-        state.color = state.hsvColor.withHue(n.toDouble()).toColor();
-      case Channels.s:
-        if (n < 0 || n > 1) return;
-        state.color = state.hsvColor.withSaturation(n.toDouble()).toColor();
-      case Channels.v:
-        if (n < 0 || n > 1) return;
-        state.color = state.hsvColor.withValue(n.toDouble()).toColor();
-      default:
-    }
   }
 }

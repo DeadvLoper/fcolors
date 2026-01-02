@@ -1,5 +1,8 @@
-import 'dart:typed_data';
-import 'dart:ui';
+import 'dart:io';
+import 'dart:math';
+import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
+import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
+import 'package:fcolors/utils/extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as image_data;
 
@@ -11,41 +14,55 @@ class PageImageColorPicker extends StatefulWidget {
 }
 
 class _ImageColorPickerState extends State<PageImageColorPicker> {
-  image_data.Image? image;
-  image_data.Pixel pixel = image_data.Pixel.undefined;
-  Future<image_data.Image> _loadImage() async {
-    final ImmutableBuffer buffer = await ImmutableBuffer.fromAsset(
-      'assets/images/scr.png',
-    );
-    final ImageDescriptor descriptor = await ImageDescriptor.encoded(buffer);
-    final Codec code = await descriptor.instantiateCodec();
-    final FrameInfo frame = await code.getNextFrame();
+  Size get _size => MediaQuery.of(context).size;
+  Offset _offset = Offset.zero;
+  Offset _colorBoxOffset = Offset.zero;
 
-    return image_data.Image.fromBytes(
-      width: frame.image.width,
-      height: frame.image.height,
-      bytes: (await frame.image.toByteData())!.buffer,
-    );
-  }
+  void _updateColorBoxOffset(Offset offset) {
+    if (_colorBoxOffset == offset) return;
 
-  Future<image_data.Pixel> _getPixelAt(int x, int y) async {
-    try {
-      final image_data.Image image = await _loadImage();
-      image_data.Image.fromBytes(width: 32, height: 32, bytes: image.buffer);
-      return image.getPixel(x, y);
-    } catch (_) {
-      return image_data.Pixel.undefined;
-    }
-  }
-
-  void load() async {
-    image = await _loadImage();
+    _colorBoxOffset = offset;
     setState(() {});
+  }
+
+  image_data.Image? image;
+  Future<void> _loadImage() async {
+    image = image_data.decodePng(
+      await File('assets/images/scr.png').readAsBytes(),
+    );
+  }
+
+  image_data.Pixel pixel = image_data.Pixel.undefined;
+  Future<void> _getPixelAt(DragUpdateDetails details) async {
+    try {
+      if (image == null) return;
+      final Offset offset = details.localPosition;
+      _offset = Offset(offset.dx, offset.dy);
+
+      final (int, int) coordinates = _toLocalCoordinates(
+        _offset.dx,
+        _offset.dy,
+        image: image!,
+      );
+
+      if (_offset.dx.toInt() == pixel.x && _offset.dy.toInt() == pixel.y) {
+        return;
+      }
+
+      final image_data.Pixel pixelAtPos = image!.getPixel(
+        coordinates.$1,
+        coordinates.$2,
+      );
+
+      pixel = pixelAtPos;
+
+      setState(() {});
+    } catch (_) {}
   }
 
   @override
   void initState() {
-    load();
+    _loadImage();
     super.initState();
   }
 
@@ -56,57 +73,61 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
         child: Stack(
           children: [
             GestureDetector(
-              onTapUp: (details) async {
-                // pixel = await _getPixelAt(
-                //   details.localPosition.dx.toInt(),
-                //   details.localPosition.dy.toInt(),
-                // );
-                print(details.localPosition);
-                setState(() {});
-              },
-              child: SizedBox(
-                width: double.infinity,
-                height: double.infinity,
-                child: image == null
-                    ? Text(pixel.toString())
-                    : Builder(
-                        builder: (context) {
-                          return Image.memory(
-                            image_data.Image.fromBytes(
-                              width: 32,
-                              height: 32,
-                              bytes: image!.buffer,
-                            ).getBytes(),
-                          );
-                        },
-                      ),
+              onHorizontalDragUpdate: (details) => _getPixelAt(details),
+              onVerticalDragUpdate: (details) => _getPixelAt(details),
+              onTapUp: (details) => _getPixelAt(
+                DragUpdateDetails(
+                  globalPosition: details.globalPosition,
+                  localPosition: details.localPosition,
+                ),
+              ),
+              child: Image.asset(
+                'assets/images/scr.png',
+                height: _size.height,
+                width: _size.width,
+                fit: BoxFit.fill,
               ),
             ),
-            Center(
-              child: Container(
-                color: Color.fromARGB(
-                  pixel.a.round(),
-                  pixel.r.round(),
-                  pixel.g.round(),
-                  pixel.b.round(),
-                ),
-                height: 50,
-                width: 50,
+            CustomPaint(
+              painter: CustomPainterImpl(
+                paints: (canvas, size) {
+                  canvas.drawRect(
+                    _offset & const Size(10, 10),
+                    Paint()..strokeCap = StrokeCap.round,
+                  );
+                },
+                shouldRepaintCanvas: true,
               ),
             ),
             Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Text(
-                pixel.toString(),
-                style: TextStyle(color: Colors.white, fontSize: 18),
-                textAlign: TextAlign.center,
+              top: _colorBoxOffset.dy,
+              left: _colorBoxOffset.dx,
+              child: GestureDetector(
+                onHorizontalDragUpdate: (details) =>
+                    _updateColorBoxOffset(details.globalPosition),
+                onVerticalDragUpdate: (details) =>
+                    _updateColorBoxOffset(details.globalPosition),
+                onTapUp: (details) =>
+                    _updateColorBoxOffset(details.globalPosition),
+                child: WidgetColorViewBox(color: pixel.toMaterialColor()),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Convert x and y coordinates of the local pos to those
+  /// of the image
+  (int, int) _toLocalCoordinates(
+    double x,
+    double y, {
+    required image_data.Image image,
+  }) {
+    return (
+      ((x / _size.width) * image.width).toInt(),
+      ((y / _size.height) * image.height).toInt(),
     );
   }
 }
