@@ -1,10 +1,12 @@
-import 'dart:io';
-import 'dart:math';
+import 'dart:typed_data';
+import 'package:fcolors/models/f_color_model.dart';
 import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 import 'package:fcolors/utils/extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as image_data;
+
+import 'package:flutter/services.dart' show PlatformAssetBundle;
 
 class PageImageColorPicker extends StatefulWidget {
   const PageImageColorPicker({super.key});
@@ -15,6 +17,7 @@ class PageImageColorPicker extends StatefulWidget {
 
 class _ImageColorPickerState extends State<PageImageColorPicker> {
   Size get _size => MediaQuery.of(context).size;
+  Size get size => Size(_size.width * .8, _size.height * .6);
   Offset _offset = Offset.zero;
   Offset _colorBoxOffset = Offset.zero;
 
@@ -27,9 +30,10 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
 
   image_data.Image? image;
   Future<void> _loadImage() async {
-    image = image_data.decodePng(
-      await File('assets/images/scr.png').readAsBytes(),
-    );
+    final Uint8List bytes = (await PlatformAssetBundle().load(
+      'assets/images/scr.png',
+    )).buffer.asUint8List();
+    image = image_data.decodePng(bytes);
   }
 
   image_data.Pixel pixel = image_data.Pixel.undefined;
@@ -37,21 +41,18 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
     try {
       if (image == null) return;
       final Offset offset = details.localPosition;
-      _offset = Offset(offset.dx, offset.dy);
-
-      final (int, int) coordinates = _toLocalCoordinates(
-        _offset.dx,
-        _offset.dy,
-        image: image!,
-      );
+      print(offset);
+      if (offset.dx < 0 || offset.dx > size.width) return;
+      if (offset.dy < 0 || offset.dy > size.height) return;
+      _offset = Offset(offset.dx, offset.dy - 60);
 
       if (_offset.dx.toInt() == pixel.x && _offset.dy.toInt() == pixel.y) {
         return;
       }
 
       final image_data.Pixel pixelAtPos = image!.getPixel(
-        coordinates.$1,
-        coordinates.$2,
+        ((_offset.dx / size.width) * image!.width).toInt(),
+        ((_offset.dy / size.height) * image!.height).toInt(),
       );
 
       pixel = pixelAtPos;
@@ -70,64 +71,63 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
   Widget build(context) {
     return Scaffold(
       body: Center(
-        child: Stack(
-          children: [
-            GestureDetector(
-              onHorizontalDragUpdate: (details) => _getPixelAt(details),
-              onVerticalDragUpdate: (details) => _getPixelAt(details),
-              onTapUp: (details) => _getPixelAt(
-                DragUpdateDetails(
-                  globalPosition: details.globalPosition,
-                  localPosition: details.localPosition,
-                ),
-              ),
-              child: Image.asset(
-                'assets/images/scr.png',
-                height: _size.height,
-                width: _size.width,
-                fit: BoxFit.fill,
-              ),
-            ),
-            CustomPaint(
-              painter: CustomPainterImpl(
-                paints: (canvas, size) {
-                  canvas.drawRect(
-                    _offset & const Size(10, 10),
-                    Paint()..strokeCap = StrokeCap.round,
-                  );
-                },
-                shouldRepaintCanvas: true,
-              ),
-            ),
-            Positioned(
-              top: _colorBoxOffset.dy,
-              left: _colorBoxOffset.dx,
-              child: GestureDetector(
-                onHorizontalDragUpdate: (details) =>
-                    _updateColorBoxOffset(details.globalPosition),
-                onVerticalDragUpdate: (details) =>
-                    _updateColorBoxOffset(details.globalPosition),
-                onTapUp: (details) =>
-                    _updateColorBoxOffset(details.globalPosition),
-                child: WidgetColorViewBox(color: pixel.toMaterialColor()),
-              ),
-            ),
-          ],
+        child: SizedBox(
+          height: size.height,
+          width: size.width,
+          child: LayoutBuilder(
+            builder: (_, ize) {
+              return Stack(
+                children: [
+                  GestureDetector(
+                    onHorizontalDragUpdate: (details) => _getPixelAt(details),
+                    onVerticalDragUpdate: (details) => _getPixelAt(details),
+                    onTapUp: (details) => _getPixelAt(
+                      DragUpdateDetails(
+                        globalPosition: details.globalPosition,
+                        localPosition: details.localPosition,
+                      ),
+                    ),
+                    child: Image.asset(
+                      'assets/images/scr.png',
+                      height: size.height,
+                      width: size.width,
+                      fit: BoxFit.fill,
+                    ),
+                  ),
+                  CustomPaint(
+                    painter: CustomPainterImpl(
+                      paints: (canvas, size) {
+                        canvas.drawRect(
+                          _offset & const Size(10, 10),
+                          Paint()..strokeCap = StrokeCap.round,
+                        );
+                      },
+                      shouldRepaintCanvas: true,
+                    ),
+                  ),
+                  Positioned(
+                    top: _colorBoxOffset.dy,
+                    left: _colorBoxOffset.dx,
+                    child: GestureDetector(
+                      onHorizontalDragUpdate: (details) =>
+                          _updateColorBoxOffset(details.globalPosition),
+                      onVerticalDragUpdate: (details) =>
+                          _updateColorBoxOffset(details.globalPosition),
+                      onTapUp: (details) =>
+                          _updateColorBoxOffset(details.globalPosition),
+                      child: WidgetColorViewBox(
+                        color: pixel == image_data.Pixel.undefined
+                            ? FColor(0xFF000000)
+                            : FColor(pixel.toMaterialColor().toARGB32()),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
-    );
-  }
-
-  /// Convert x and y coordinates of the local pos to those
-  /// of the image
-  (int, int) _toLocalCoordinates(
-    double x,
-    double y, {
-    required image_data.Image image,
-  }) {
-    return (
-      ((x / _size.width) * image.width).toInt(),
-      ((y / _size.height) * image.height).toInt(),
     );
   }
 }

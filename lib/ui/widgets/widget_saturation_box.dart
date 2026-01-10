@@ -30,6 +30,7 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
   @override
   Widget build(BuildContext context) {
     final ControllerColorState state = ControllerColor.of(context);
+    print(state.color.fullHueColor);
     return SizedBox(
       height: 256,
       width: 256,
@@ -49,7 +50,7 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
               width: 256,
               height: 256,
               decoration: BoxDecoration(
-                color: state.fullHueColor,
+                color: state.color.fullHueColor,
                 image: const DecorationImage(
                   fit: BoxFit.fill,
                   image: AssetImage(

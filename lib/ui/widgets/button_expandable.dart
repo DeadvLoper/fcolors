@@ -25,15 +25,10 @@ class _ButtonState extends State<ButtonExpandable> {
       margin: EdgeInsets.only(top: 8, left: 8, right: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(5),
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(color: Colors.grey.shade100, spreadRadius: 4, blurRadius: 20),
-        ],
       ),
       child: Column(
         children: [
           InkWell(
-            splashColor: Colors.grey[100],
             onTap: () {
               setState(() {
                 isOpen = !isOpen;
@@ -47,7 +42,6 @@ class _ButtonState extends State<ButtonExpandable> {
                   Text(
                     title,
                     style: TextStyle(
-                      color: Colors.grey[900],
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                     ),

@@ -1,1 +1,1 @@
-enum ColorModels { rgb, hsv, hsl, cmyk, hex }
+enum ColorModels { rgb, hsv, hsl, cmyk, rgbHex,  argbHex}

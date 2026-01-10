@@ -1,14 +1,15 @@
 import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/ui/pages/page_color_picker.dart';
-import 'package:fcolors/ui/pages/page_image_color_picker.dart';
+import 'package:fcolors/core/theme.dart';
+import 'package:fcolors/ui/pages/page_home.dart';
 import 'package:flutter/material.dart';
 
 void main() {
   runApp(
-    const MaterialApp(
+    MaterialApp(
+      darkTheme: AppTheme.darkModeTheme,
+      theme: AppTheme.lightModeData,
       title: 'Fcolors',
-      // home: ControllerColor(PageColorPicker()),
-      home: PageImageColorPicker(),
+      home: const ControllerColor(PageHome()),
     ),
   );
 }

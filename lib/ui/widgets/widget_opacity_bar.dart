@@ -21,11 +21,11 @@ class _OpacityBarState extends State<WidgetOpacityBar> {
       child: GestureDetector(
         onTapUp: (details) {
           _offset = Offset(0, roundTo(details.localPosition.dy, 251, 0));
-          state.updateOpacityWithOffset(details.localPosition);
+          state.updateOpacityWithOffset(_offset);
         },
         onVerticalDragUpdate: (details) {
           _offset = Offset(0, roundTo(details.localPosition.dy, 251, 0));
-          state.updateOpacityWithOffset(details.localPosition);
+          state.updateOpacityWithOffset(_offset);
         },
         child: CustomPaint(
           painter: CustomPainterImpl(
@@ -35,7 +35,7 @@ class _OpacityBarState extends State<WidgetOpacityBar> {
                 Offset.zero & Size(32, 256),
                 Paint()
                   ..shader = LinearGradient(
-                    colors: [state.fullHueColor, Colors.transparent],
+                    colors: [state.color.withAlpha(255), Colors.transparent],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ).createShader(Offset.zero & Size(32, 256)),

@@ -5,7 +5,6 @@ import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 import 'package:fcolors/ui/widgets/widget_hue_bar.dart';
 import 'package:fcolors/ui/widgets/widget_opacity_bar.dart';
 import 'package:fcolors/ui/widgets/widget_saturation_box.dart';
-import 'package:fcolors/utils/enum_color_models.dart';
 import 'package:flutter/material.dart';
 
 class PageColorPicker extends StatefulWidget {
@@ -22,8 +21,6 @@ class _PageState extends State<PageColorPicker> {
   Widget build(context) {
     final ControllerColorState state = ControllerColor.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Color Inspector')),
-      backgroundColor: Colors.white,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -40,7 +37,7 @@ class _PageState extends State<PageColorPicker> {
                 child: _buildColorViewAndInfo(state),
               ),
               SizedBox(
-                height: _size.height * .40,
+                height: _size.height * .30,
                 child: _buildColorOptions(state),
               ),
             ],
@@ -67,13 +64,7 @@ class _PageState extends State<PageColorPicker> {
         children: [
           WidgetColorViewBox(color: state.color),
           const SizedBox(width: 5),
-          Column(
-            children: [
-              WidgetColorValuesBar(),
-              const SizedBox(height: 5),
-              WidgetColorValuesBar(),
-            ],
-          ),
+          WidgetColorValuesBar(),
         ],
       ),
     );
@@ -88,10 +79,16 @@ class _PageState extends State<PageColorPicker> {
         ),
         ButtonExpandable(
           title: 'Shades',
-          childToShow: _buildGrid(state.shades),
+          childToShow: _buildGrid(state.color.shades),
         ),
-        ButtonExpandable(title: 'Tints', childToShow: _buildGrid(state.tints)),
-        ButtonExpandable(title: 'Tones', childToShow: _buildGrid(state.tones)),
+        ButtonExpandable(
+          title: 'Tints',
+          childToShow: _buildGrid(state.color.tints),
+        ),
+        ButtonExpandable(
+          title: 'Tones',
+          childToShow: _buildGrid(state.color.tones),
+        ),
         ButtonExpandable(
           title: 'Complimentary',
           childToShow: UnconstrainedBox(
@@ -100,7 +97,7 @@ class _PageState extends State<PageColorPicker> {
               height: 80,
               constraints: BoxConstraints(maxHeight: 80, minHeight: 80),
               decoration: BoxDecoration(
-                color: state.complimentaryColor,
+                color: state.color.complimentaryColor,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -112,7 +109,7 @@ class _PageState extends State<PageColorPicker> {
               ),
               child: Center(
                 child: Text(
-                  '#${state.complimentaryColor.toARGB32().toRadixString(16).substring(2)}',
+                  '#${state.color.complimentaryColor.toARGB32().toRadixString(16).substring(2)}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -146,17 +143,7 @@ class _PageState extends State<PageColorPicker> {
           child: Container(
             width: 60,
             height: 60,
-            decoration: BoxDecoration(
-              color: colors[i],
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.blueGrey.shade100.withAlpha(160),
-                  spreadRadius: 1,
-                  blurRadius: 5,
-                ),
-              ],
-            ),
+            decoration: BoxDecoration(color: colors[i], shape: BoxShape.circle),
           ),
         );
       },
@@ -173,7 +160,10 @@ class _PageState extends State<PageColorPicker> {
         fontWeight: FontWeight.bold,
 
         shadows: [
-          BoxShadow(color: state.complimentaryColor, offset: Offset(-3, -3)),
+          BoxShadow(
+            color: state.color.complimentaryColor,
+            offset: Offset(-3, -3),
+          ),
         ],
       ),
     );

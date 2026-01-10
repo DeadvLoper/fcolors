@@ -1,4 +1,5 @@
 import 'package:fcolors/controller/controller_color.dart';
+import 'package:fcolors/models/f_color_model.dart';
 import 'package:flutter/material.dart';
 import 'package:fcolors/utils/enum_color_models.dart';
 
@@ -17,7 +18,7 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
     return Container(
       decoration: _buildDecoration(),
       padding: EdgeInsets.only(left: 5, top: 5, right: 0, bottom: 5),
-      child: _buildRow(),
+      child: _buildChild(),
     );
   }
 
@@ -25,25 +26,13 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
     return BoxDecoration(
       color: Colors.grey[800],
       borderRadius: BorderRadius.circular(5),
-      boxShadow: [
-        BoxShadow(color: Colors.grey, offset: Offset(-1, -1), blurRadius: 1),
-      ],
     );
-  }
-
-  Row _buildRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [..._buildChildren(), _buildEditButton()],
-    );
-  }
-
-  List<Widget> _buildChildren() {
-    return [];
   }
 
   Widget _buildChild() {
+    final ControllerColorState state = ControllerColor.of(context);
     return Container(
+      width: 180,
       margin: EdgeInsets.only(right: 5),
       decoration: BoxDecoration(
         color: Colors.grey[900],
@@ -51,16 +40,7 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
         borderRadius: BorderRadius.circular(10),
       ),
       padding: EdgeInsets.all(4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Text(
-           'd', 
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 5),
-        ],
-      ),
+      child: _decoratedText(state.color.toStringFromModel(state.colorModel)),
     );
   }
 
@@ -71,16 +51,20 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
           BoxShadow(color: Colors.grey[900]!, spreadRadius: 5, blurRadius: 13),
         ],
       ),
-      child: Text(text, style: TextStyle(color: Colors.white)),
-    );
-  }
-
-  Widget _buildEditButton() {
-    return GestureDetector(
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Icon(Icons.edit, color: Colors.white),
+      child: Text(
+        text,
+        style: TextStyle(color: Colors.white),
+        textAlign: TextAlign.center,
       ),
     );
   }
+
+  // Widget _buildEditButton() {
+  //   return GestureDetector(
+  //     child: Padding(
+  //       padding: const EdgeInsets.all(8.0),
+  //       child: Icon(Icons.edit, color: Colors.white),
+  //     ),
+  //   );
+  // }
 }
