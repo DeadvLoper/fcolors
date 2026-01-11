@@ -2,10 +2,9 @@
   This Class is created in order to re-implement most of the conversion 
   algorithms provided by the framework and add experimental features
   that are not available by defult.
-
-  It is made sure that the accuracy of the conversion algorithms be as high as possible, though error/inaccuracy could appear.
 */
 
+import 'package:fcolors/models/sub_color_models.dart';
 import 'package:fcolors/utils/enum_color_models.dart';
 import 'package:fcolors/utils/extensions.dart';
 import 'package:flutter/material.dart';
@@ -13,31 +12,37 @@ import 'package:flutter/material.dart';
 class FColor extends Color {
   const FColor(super.value);
 
-  HSVColor get hsvColor => HSVColor.fromColor(
-    Color.fromARGB(a.toInt(), r.toInt(), g.toInt(), b.toInt()),
-  );
+  FHSVColor get hsvColor => FHSVColor.fromRGB(r * 255, g * 255, b * 255);
 
-  Color get fullHueColor => hsvColor.withSaturation(1).withValue(1).toColor();
+  Color get hueWithMaxSaturationAndValue =>
+      hsvColor.withHSV(s: 1, v: 1).toColor();
 
   Color get complimentaryColor {
-    final HSVColor hsv = HSVColor.fromColor(fullHueColor);
-    return HSVColor.fromColor(
-      this,
-    ).withHue(((hsv.hue + 180) - 360).abs()).toColor();
+    return FHSVColor(
+      hue: ((hsvColor.hue + 180) - 360).abs(),
+      saturation: hsvColor.saturation,
+      value: hsvColor.value,
+    ).toColor();
   }
 
   List<Color> get tones => <Color>[this, Colors.grey].generatePalette();
   List<Color> get tints => <Color>[this, Colors.white].generatePalette();
   List<Color> get shades => <Color>[this, Colors.black].generatePalette();
 
-  FColor withHSV(double? h, double? s, double? v) {
+  FColor withHSV({double? h, double? s, double? v}) {
     if (h == null && s == null && v == null) this;
 
     if (h != null && (h > 360 || h < 0)) return this;
     if (s != null && (s > 1 || s < 0)) return this;
     if (v != null && (v > 1 || v < 0)) return this;
 
-    return FColor(toARGB32());
+    return fromHSV(
+      FHSVColor(
+        hue: h ?? hsvColor.hue,
+        saturation: s ?? hsvColor.saturation,
+        value: v ?? hsvColor.value,
+      ),
+    );
   }
 
   static FColor fromRGB(int r, int g, int b) {
@@ -54,37 +59,12 @@ class FColor extends Color {
     return FColor(hex);
   }
 
-  /// Color from hue, saturation, and value.
-  static FColor fromHSV(double hue, double saturation, double value) {
-    // Range of the rgb values
-    final double rgbRange = saturation * value;
-    final double maxRgb = value;
-    final double minRgb = value - rgbRange;
-    final double huePos = hue / 60;
-    final double positiveLinearGradient = huePos % 1;
-    final double negativeLinearGradient = 1 - (huePos % 1);
-
-    final (num, num, num) rgb = switch (huePos) {
-      < 1 => (maxRgb, (positiveLinearGradient * rgbRange) + minRgb, minRgb),
-      < 2 => ((negativeLinearGradient * rgbRange) + minRgb, maxRgb, minRgb),
-      < 3 => (minRgb, maxRgb, (positiveLinearGradient * rgbRange) + minRgb),
-      < 4 => (minRgb, (negativeLinearGradient * rgbRange) + minRgb, maxRgb),
-      < 5 => ((positiveLinearGradient * rgbRange) + minRgb, minRgb, maxRgb),
-      < 6 => (maxRgb, minRgb, (negativeLinearGradient * rgbRange) + minRgb),
-      _ => (0, 0, 0),
-    };
-
-    int r = (rgb.$1.toDouble() * 255).round();
-    int g = (rgb.$2.toDouble() * 255).round();
-    int b = (rgb.$3.toDouble() * 255).round();
-
-    int hex = 0;
-    hex = hex | (0xFF << 24);
-    hex = hex | (r << 16);
-    hex = hex | (g << 8);
-    hex = hex | b;
-
-    return FColor(hex);
+  static FColor fromHSV(FHSVColor hsv) {
+    return FHSVColor(
+      hue: hsv.hue,
+      saturation: hsv.saturation,
+      value: hsv.value,
+    ).toColor();
   }
 
   static FColor fromHSL(double hue, double saturation, double lighting) {
@@ -117,7 +97,7 @@ class FColor extends Color {
 
   String toHSVString() {
     /// To be implemented
-    return "HSV()";
+    return "HSV(${hsvColor.hue.toStringAsFixed(0).padLeft(3, '0')}%,${hsvColor.saturation.toStringAsFixed(1).padLeft(3, '0')},${hsvColor.value.toStringAsFixed(1).padLeft(3, '0')})";
   }
 
   String toCMYKString() {

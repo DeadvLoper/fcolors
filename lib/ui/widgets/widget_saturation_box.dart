@@ -1,4 +1,6 @@
 import 'package:fcolors/controller/controller_color.dart';
+import 'package:fcolors/models/sub_color_models.dart';
+import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
 import 'package:flutter/material.dart' hide Image;
 
 const double maxHeightSatValBox = 256;
@@ -12,7 +14,7 @@ class WidgetSaturationBox extends StatefulWidget {
 }
 
 class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
-  Offset _offset = Offset.zero;
+  Offset _offset = Offset(maxWidthSatValBox, 0);
 
   void _updatePosition(Offset offset) {
     _offset = offset;
@@ -20,17 +22,8 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
   }
 
   @override
-  void initState() {
-    /// Set default values so saturation
-    /// and value are max by default
-    _offset = Offset(maxWidthSatValBox, maxHeightSatValBox);
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final ControllerColorState state = ControllerColor.of(context);
-    print(state.color.fullHueColor);
     return SizedBox(
       height: 256,
       width: 256,
@@ -50,7 +43,7 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
               width: 256,
               height: 256,
               decoration: BoxDecoration(
-                color: state.color.fullHueColor,
+                color: state.color.hueWithMaxSaturationAndValue,
                 image: const DecorationImage(
                   fit: BoxFit.fill,
                   image: AssetImage(
@@ -60,22 +53,22 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
               ),
             ),
           ),
-          Positioned(
-            top: roundTo(_offset.dy, 246, 0),
-            left: roundTo(_offset.dx, 246, 0),
-            child: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey,
-                    blurRadius: 10,
-                    spreadRadius: 0,
-                  ),
-                ],
-              ),
+          CustomPaint(
+            painter: CustomPainterImpl(
+              paints: (canvas, size) {
+                canvas.drawRect(
+                  Offset(
+                        roundTo(_offset.dx, 246, 0),
+                        roundTo(_offset.dy, 246, 0),
+                      ) &
+                      Size(10, 10),
+                  Paint()
+                    ..style = PaintingStyle.stroke
+                    ..color = Colors.white
+                    ..strokeWidth = 3,
+                );
+              },
+              shouldRepaintCanvas: true,
             ),
           ),
         ],

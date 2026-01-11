@@ -1,4 +1,5 @@
 import 'package:fcolors/models/f_color_model.dart';
+import 'package:fcolors/models/sub_color_models.dart';
 import 'package:fcolors/ui/widgets/widget_hue_bar.dart';
 import 'package:fcolors/ui/widgets/widget_saturation_box.dart';
 import 'package:fcolors/utils/enum_color_models.dart';
@@ -21,13 +22,6 @@ class ControllerColorState extends State<ControllerColor> {
 
   FColor color = FColor(0xFF000000);
 
-  /// HSV to Color with saturation and
-  /// value maxed out to get the pure
-  /// color
-
-  /// Color with modified value and
-  /// saturation
-
   /// Current Color Model chosen
   ColorModels colorModel = ColorModels.argbHex;
   void updateColorModel(ColorModels colorModel_) {
@@ -36,22 +30,16 @@ class ControllerColorState extends State<ControllerColor> {
     });
   }
 
-  HSVColor hsvColor = HSVColor.fromAHSV(1, 0, 0, 0);
+  double hue = 0;
   void updateColorFromOffset(Offset offset) {
     final double yPos = offset.dy;
     final double ratio = yPos / maxOffsetY;
 
     /// turn the y-pos value to a hue degree on the hue color wheel
-    double hue = ratio * 360;
+    hue = roundTo(ratio * 360, 360, 0);
 
     setState(() {
-      hsvColor = HSVColor.fromAHSV(
-        1,
-        roundTo(hue.floorToDouble(), 360, 0),
-        _saturation,
-        _value,
-      );
-      color = FColor(hsvColor.toColor().toARGB32());
+      color = color.withHSV(h: hue.roundToDouble(), s: _saturation, v: _value);
     });
   }
 
@@ -66,7 +54,13 @@ class ControllerColorState extends State<ControllerColor> {
 
     _value = roundTo(value * 1, 1, 0);
     _saturation = roundTo(saturation * 1, 1, 0);
-    setState(() {});
+    setState(() {
+      color = FHSVColor(
+        hue: hue,
+        saturation: _saturation,
+        value: _value,
+      ).toColor();
+    });
   }
 
   void updateOpacityWithOffset(Offset offset) {

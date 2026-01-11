@@ -14,15 +14,9 @@ class WidgetColorDetailsBox extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       padding: EdgeInsets.all(15),
-      child: Row(
+      child: const Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          WidgetColorViewBox(color: state.color),
-          const SizedBox(width: 10),
-          Column(children: [
-            
-          ]),
-        ],
+        children: [WidgetColorViewBox(), SizedBox(width: 10)],
       ),
     );
   }

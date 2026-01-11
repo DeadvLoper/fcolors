@@ -1,3 +1,4 @@
+import 'package:fcolors/controller/controller_color.dart';
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 
@@ -31,12 +32,6 @@ extension Pallete on List<Color> {
 
 extension PixelToColor on img.Pixel {
   Color toMaterialColor() {
-    final img.Pixel pixel = current;
-    return Color.fromARGB(
-      pixel.a.toInt(),
-      pixel.r.toInt(),
-      pixel.g.toInt(),
-      pixel.b.toInt(),
-    );
+    return Color.fromARGB(a.toInt(), r.toInt(), g.toInt(), b.toInt());
   }
 }

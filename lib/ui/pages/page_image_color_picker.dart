@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:fcolors/controller/controller_color.dart';
 import 'package:fcolors/models/f_color_model.dart';
 import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
@@ -17,15 +18,15 @@ class PageImageColorPicker extends StatefulWidget {
 
 class _ImageColorPickerState extends State<PageImageColorPicker> {
   Size get _size => MediaQuery.of(context).size;
-  Size get size => Size(_size.width * .8, _size.height * .6);
+  Size get size => Size(_size.width, _size.height * .7);
   Offset _offset = Offset.zero;
   Offset _colorBoxOffset = Offset.zero;
 
   void _updateColorBoxOffset(Offset offset) {
     if (_colorBoxOffset == offset) return;
-
-    _colorBoxOffset = offset;
-    setState(() {});
+    setState(() {
+      _colorBoxOffset = offset;
+    });
   }
 
   image_data.Image? image;
@@ -40,22 +41,29 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
   Future<void> _getPixelAt(DragUpdateDetails details) async {
     try {
       if (image == null) return;
-      final Offset offset = details.localPosition;
-      print(offset);
-      if (offset.dx < 0 || offset.dx > size.width) return;
-      if (offset.dy < 0 || offset.dy > size.height) return;
-      _offset = Offset(offset.dx, offset.dy - 60);
 
-      if (_offset.dx.toInt() == pixel.x && _offset.dy.toInt() == pixel.y) {
-        return;
-      }
+      final Offset localPosition = details.localPosition;
+
+      final double wRatio = roundTo(localPosition.dx / size.width, 1, 0);
+      final double hRatio = roundTo(localPosition.dy / size.height, 1, 0);
 
       final image_data.Pixel pixelAtPos = image!.getPixel(
-        ((_offset.dx / size.width) * image!.width).toInt(),
-        ((_offset.dy / size.height) * image!.height).toInt(),
+        (wRatio * image!.width).toInt(),
+        (hRatio * image!.height).toInt(),
       );
 
       pixel = pixelAtPos;
+
+      ControllerColor.of(context).color = FColor(
+        pixel.toMaterialColor().toARGB32(),
+      );
+
+      // Update the position of the picker
+      if (hRatio == 1 || wRatio == 1 || hRatio == 0 || wRatio == 0) return;
+      _offset = Offset(
+        localPosition.dx == 0 ? 0 : localPosition.dx - 10,
+        localPosition.dy == 0 ? 0 : localPosition.dy - 10,
+      );
 
       setState(() {});
     } catch (_) {}
@@ -64,6 +72,7 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
   @override
   void initState() {
     _loadImage();
+
     super.initState();
   }
 
@@ -99,7 +108,11 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
                       paints: (canvas, size) {
                         canvas.drawRect(
                           _offset & const Size(10, 10),
-                          Paint()..strokeCap = StrokeCap.round,
+                          Paint()
+                            ..strokeCap = StrokeCap.round
+                            ..style = PaintingStyle.stroke
+                            ..strokeWidth = 3
+                            ..color = Colors.white,
                         );
                       },
                       shouldRepaintCanvas: true,
@@ -115,11 +128,7 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
                           _updateColorBoxOffset(details.globalPosition),
                       onTapUp: (details) =>
                           _updateColorBoxOffset(details.globalPosition),
-                      child: WidgetColorViewBox(
-                        color: pixel == image_data.Pixel.undefined
-                            ? FColor(0xFF000000)
-                            : FColor(pixel.toMaterialColor().toARGB32()),
-                      ),
+                      child: WidgetColorViewBox(),
                     ),
                   ),
                 ],

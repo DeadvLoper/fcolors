@@ -33,7 +33,6 @@ class _HomePageState extends State<PageHome> {
           SizedBox(
             width: 150,
             child: TextButton(
-              
               child: Text(state.colorModel.name.toUpperCase()),
               onPressed: () {
                 final ColorModels currentModel = state.colorModel;
@@ -67,6 +66,7 @@ class _HomePageState extends State<PageHome> {
       clipper: ShapeBorderClipper(shape: StadiumBorder()),
       clipBehavior: Clip.antiAlias,
       child: BottomNavigationBar(
+        backgroundColor: Color(0xFF323B0F),
         elevation: 25,
         onTap: (i) => index = i,
         currentIndex: _index,

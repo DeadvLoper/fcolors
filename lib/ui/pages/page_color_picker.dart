@@ -34,7 +34,7 @@ class _PageState extends State<PageColorPicker> {
               ),
               SizedBox(
                 height: _size.height * .15,
-                child: _buildColorViewAndInfo(state),
+                child: _buildColorViewAndInfo(),
               ),
               SizedBox(
                 height: _size.height * .30,
@@ -54,16 +54,15 @@ class _PageState extends State<PageColorPicker> {
     );
   }
 
-  Widget _buildColorViewAndInfo(ControllerColorState state) {
+  Widget _buildColorViewAndInfo() {
     return Container(
-      decoration: BoxDecoration(),
       padding: EdgeInsets.all(8),
-      child: Row(
+      child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          WidgetColorViewBox(color: state.color),
-          const SizedBox(width: 5),
+          WidgetColorViewBox(),
+          SizedBox(width: 5),
           WidgetColorValuesBar(),
         ],
       ),
@@ -99,17 +98,10 @@ class _PageState extends State<PageColorPicker> {
               decoration: BoxDecoration(
                 color: state.color.complimentaryColor,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade300,
-                    blurRadius: 4,
-                    spreadRadius: 4,
-                  ),
-                ],
               ),
               child: Center(
                 child: Text(
-                  '#${state.color.complimentaryColor.toARGB32().toRadixString(16).substring(2)}',
+                  '#${state.color.complimentaryColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
