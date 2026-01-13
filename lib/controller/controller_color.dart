@@ -20,7 +20,20 @@ class ControllerColor extends StatefulWidget {
 class ControllerColorState extends State<ControllerColor> {
   Widget get child => widget.child;
 
-  FColor color = FColor(0xFF000000);
+  FColor _color = FColor(0xFFFF0000);
+
+  FColor get color => _color;
+
+  set setColor(FColor color_) {
+    setState(() {
+      _color = color_;
+      hue = FHSVColor.fromRGB(
+        _color.r * 255,
+        _color.g * 255,
+        _color.b * 255,
+      ).hue;
+    });
+  }
 
   /// Current Color Model chosen
   ColorModels colorModel = ColorModels.argbHex;
@@ -39,7 +52,11 @@ class ControllerColorState extends State<ControllerColor> {
     hue = roundTo(ratio * 360, 360, 0);
 
     setState(() {
-      color = color.withHSV(h: hue.roundToDouble(), s: _saturation, v: _value);
+      _color = _color.withHSV(
+        h: hue.roundToDouble(),
+        s: _saturation,
+        v: _value,
+      );
     });
   }
 
@@ -55,7 +72,7 @@ class ControllerColorState extends State<ControllerColor> {
     _value = roundTo(value * 1, 1, 0);
     _saturation = roundTo(saturation * 1, 1, 0);
     setState(() {
-      color = FHSVColor(
+      _color = FHSVColor(
         hue: hue,
         saturation: _saturation,
         value: _value,
@@ -67,7 +84,7 @@ class ControllerColorState extends State<ControllerColor> {
     final double dy = offset.dy;
     final double opacity = 1 - ((dy / 256));
 
-    color = FColor(color.withAlpha((opacity * 255).toInt()).toARGB32());
+    _color = FColor(_color.withAlpha((opacity * 255).toInt()).toARGB32());
 
     setState(() {});
   }

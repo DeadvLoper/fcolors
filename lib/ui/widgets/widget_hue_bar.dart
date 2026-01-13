@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
+import 'package:fcolors/ui/widgets/custom/paint_custom_painter_impl.dart';
 import 'package:flutter/material.dart' hide Image;
 
 const double hueBarHeight = 256;

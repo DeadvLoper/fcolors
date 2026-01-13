@@ -1,7 +1,6 @@
-import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/models/f_color_model.dart';
 import 'package:flutter/material.dart';
-import 'package:fcolors/utils/enum_color_models.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:fcolors/controller/controller_color.dart';
 
 class WidgetColorValuesBar extends StatefulWidget {
   const WidgetColorValuesBar({super.key});
@@ -15,56 +14,42 @@ class _ColorValuesBarState extends State<WidgetColorValuesBar> {
 
   @override
   Widget build(context) {
-    return Container(
-      decoration: _buildDecoration(),
-      padding: EdgeInsets.only(left: 5, top: 5, right: 0, bottom: 5),
-      child: _buildChild(),
-    );
-  }
-
-  BoxDecoration _buildDecoration() {
-    return BoxDecoration(
-      color: Colors.grey[800],
-      borderRadius: BorderRadius.circular(5),
-    );
+    return _buildChild();
   }
 
   Widget _buildChild() {
     final ControllerColorState state = ControllerColor.of(context);
+    final String string = state.color.toStringFromModel(state.colorModel);
     return Container(
-      width: 180,
-      margin: EdgeInsets.only(right: 5),
+      width: _size.width * .7,
+      height: 40,
       decoration: BoxDecoration(
-        color: Colors.grey[900],
-        border: Border.all(),
-        borderRadius: BorderRadius.circular(10),
+        border: Border.all(width: 2),
+        borderRadius: BorderRadius.circular(5),
       ),
-      padding: EdgeInsets.all(4),
-      child: _decoratedText(state.color.toStringFromModel(state.colorModel)),
-    );
-  }
-
-  Widget _decoratedText(String text) {
-    return Container(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(color: Colors.grey[900]!, spreadRadius: 5, blurRadius: 13),
+      padding: EdgeInsets.symmetric(horizontal: 15),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(string, style: TextStyle(fontWeight: FontWeight.bold)),
+          IconButton(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: string));
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).clearSnackBars();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Color String Copied'),
+                  duration: Duration(seconds: 2),
+                ),
+              );
+            },
+            icon: Icon(Icons.copy_outlined),
+            tooltip: 'Copy',
+          ),
         ],
       ),
-      child: Text(
-        text,
-        style: TextStyle(color: Colors.white),
-        textAlign: TextAlign.center,
-      ),
     );
   }
-
-  // Widget _buildEditButton() {
-  //   return GestureDetector(
-  //     child: Padding(
-  //       padding: const EdgeInsets.all(8.0),
-  //       child: Icon(Icons.edit, color: Colors.white),
-  //     ),
-  //   );
-  // }
 }

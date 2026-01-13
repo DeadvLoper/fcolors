@@ -1,8 +1,9 @@
 import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/ui/widgets/button_expandable.dart';
 import 'package:fcolors/ui/widgets/widget_color_values_bar.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
+import 'package:fcolors/ui/widgets/widget_custom_color_input.dart';
 import 'package:fcolors/ui/widgets/widget_hue_bar.dart';
+import 'package:fcolors/ui/widgets/widget_multi_child_scroll_box.dart';
 import 'package:fcolors/ui/widgets/widget_opacity_bar.dart';
 import 'package:fcolors/ui/widgets/widget_saturation_box.dart';
 import 'package:flutter/material.dart';
@@ -38,7 +39,15 @@ class _PageState extends State<PageColorPicker> {
               ),
               SizedBox(
                 height: _size.height * .30,
-                child: _buildColorOptions(state),
+                child: WidgetMultiChildScrollBox(
+                  correspondingLabels: ['Shades', 'Tints', 'Tones', 'Text'],
+                  children: [
+                    _buildGrid(state.color.shades),
+                    _buildGrid(state.color.tints),
+                    _buildGrid(state.color.tones),
+                    _buildTextVisualizer(state),
+                  ],
+                ),
               ),
             ],
           ),
@@ -57,68 +66,34 @@ class _PageState extends State<PageColorPicker> {
   Widget _buildColorViewAndInfo() {
     return Container(
       padding: EdgeInsets.all(8),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          WidgetColorViewBox(),
-          SizedBox(width: 5),
-          WidgetColorValuesBar(),
+          WidgetColorViewBox(color: ControllerColor.of(context).color),
+          const SizedBox(width: 5),
+          Column(
+            children: [
+              const WidgetColorValuesBar(),
+              TextButton(
+                onPressed: () {
+                  showModalBottomSheet(
+                    showDragHandle: true,
+                    context: context,
+                    builder: (__) {
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: WidgetCustomColorInput(),
+                      );
+                    },
+                  );
+                },
+                child: Text('Input Custom'),
+              ),
+            ],
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildColorOptions(ControllerColorState state) {
-    return ListView(
-      children: [
-        ButtonExpandable(
-          title: 'Visualize',
-          childToShow: Center(child: _buildTextVisualizer(state)),
-        ),
-        ButtonExpandable(
-          title: 'Shades',
-          childToShow: _buildGrid(state.color.shades),
-        ),
-        ButtonExpandable(
-          title: 'Tints',
-          childToShow: _buildGrid(state.color.tints),
-        ),
-        ButtonExpandable(
-          title: 'Tones',
-          childToShow: _buildGrid(state.color.tones),
-        ),
-        ButtonExpandable(
-          title: 'Complimentary',
-          childToShow: UnconstrainedBox(
-            child: Container(
-              width: 80,
-              height: 80,
-              constraints: BoxConstraints(maxHeight: 80, minHeight: 80),
-              decoration: BoxDecoration(
-                color: state.color.complimentaryColor,
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  '#${state.color.complimentaryColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      BoxShadow(
-                        color: Colors.black,
-                        spreadRadius: 12,
-                        blurRadius: 12,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -150,13 +125,6 @@ class _PageState extends State<PageColorPicker> {
         color: state.color,
         fontSize: 60,
         fontWeight: FontWeight.bold,
-
-        shadows: [
-          BoxShadow(
-            color: state.color.complimentaryColor,
-            offset: Offset(-3, -3),
-          ),
-        ],
       ),
     );
   }

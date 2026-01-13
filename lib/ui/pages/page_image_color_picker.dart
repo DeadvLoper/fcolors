@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 import 'package:fcolors/controller/controller_color.dart';
 import 'package:fcolors/models/f_color_model.dart';
-import 'package:fcolors/ui/widgets/custom/paint_custom_slide_bar.dart';
+import 'package:fcolors/ui/widgets/custom/paint_custom_painter_impl.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 import 'package:fcolors/utils/extensions.dart';
 import 'package:flutter/material.dart';
@@ -54,15 +54,15 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
 
       pixel = pixelAtPos;
 
-      ControllerColor.of(context).color = FColor(
+      ControllerColor.of(context).setColor = FColor(
         pixel.toMaterialColor().toARGB32(),
       );
 
       // Update the position of the picker
       if (hRatio == 1 || wRatio == 1 || hRatio == 0 || wRatio == 0) return;
       _offset = Offset(
-        localPosition.dx == 0 ? 0 : localPosition.dx - 10,
-        localPosition.dy == 0 ? 0 : localPosition.dy - 10,
+        localPosition.dx == 0 ? 0 : localPosition.dx - 5,
+        localPosition.dy == 0 ? 0 : localPosition.dy - 5,
       );
 
       setState(() {});
@@ -128,7 +128,9 @@ class _ImageColorPickerState extends State<PageImageColorPicker> {
                           _updateColorBoxOffset(details.globalPosition),
                       onTapUp: (details) =>
                           _updateColorBoxOffset(details.globalPosition),
-                      child: WidgetColorViewBox(),
+                      child: WidgetColorViewBox(
+                        color: ControllerColor.of(context).color,
+                      ),
                     ),
                   ),
                 ],
