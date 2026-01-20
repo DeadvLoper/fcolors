@@ -15,6 +15,7 @@ dependencies:
   permission_handler: ^12.0.1
   file_picker: ^10.3.8
   shared_preferences: ^2.5.4
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
@@ -29,3 +30,6 @@ flutter:
     - assets/images/saturation_value_gradient.png
     - assets/images/scr.png
   
+flutter_launcher_icons:
+  android: "laucher_icon"
+  image_path: "assets/images/app-logo.png"
