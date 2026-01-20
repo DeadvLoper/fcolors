@@ -19,18 +19,18 @@ class _WidgetRgbInputState extends State<WidgetRgbInput> {
         _buildTextField((r) {
           final int? r_ = int.tryParse(r);
           if (r_ == null) return;
-          print(r_);
-          state.setColor = FColor(state.color.withRed(r_).toARGB32());
+
+          state.color = FColor(state.color.withRed(r_).toARGB32());
         }, 'R'),
         _buildTextField((g) {
           final int? g_ = int.tryParse(g);
           if (g_ == null) return;
-          state.setColor = FColor(state.color.withGreen(g_).toARGB32());
+          state.color = FColor(state.color.withGreen(g_).toARGB32());
         }, 'G'),
         _buildTextField((b) {
           final int? b_ = int.tryParse(b);
           if (b_ == null) return;
-          state.setColor = FColor(state.color.withBlue(b_).toARGB32());
+          state.color = FColor(state.color.withBlue(b_).toARGB32());
         }, 'B'),
       ],
     );

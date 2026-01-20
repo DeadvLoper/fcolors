@@ -24,7 +24,7 @@ class ControllerColorState extends State<ControllerColor> {
 
   FColor get color => _color;
 
-  set setColor(FColor color_) {
+  set color(FColor color_) {
     setState(() {
       _color = color_;
       hue = FHSVColor.fromRGB(
@@ -71,6 +71,7 @@ class ControllerColorState extends State<ControllerColor> {
 
     _value = roundTo(value * 1, 1, 0);
     _saturation = roundTo(saturation * 1, 1, 0);
+
     setState(() {
       _color = FHSVColor(
         hue: hue,

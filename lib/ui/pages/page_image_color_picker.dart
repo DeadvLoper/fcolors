@@ -1,13 +1,10 @@
-import 'dart:typed_data';
-import 'package:fcolors/controller/controller_color.dart';
-import 'package:fcolors/models/f_color_model.dart';
-import 'package:fcolors/ui/widgets/custom/paint_custom_painter_impl.dart';
-import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
-import 'package:fcolors/utils/extensions.dart';
+import 'package:fcolors/controller/controller_image_color_picker.dart';
+import 'package:fcolors/ui/widgets/components/component_shimmer.dart';
 import 'package:flutter/material.dart';
-import 'package:image/image.dart' as image_data;
 
-import 'package:flutter/services.dart' show PlatformAssetBundle;
+import 'package:fcolors/ui/widgets/custom/paint_custom_painter_impl.dart';
+import 'package:fcolors/ui/widgets/widget_color_values_bar.dart';
+import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 
 class PageImageColorPicker extends StatefulWidget {
   const PageImageColorPicker({super.key});
@@ -17,128 +14,135 @@ class PageImageColorPicker extends StatefulWidget {
 }
 
 class _ImageColorPickerState extends State<PageImageColorPicker> {
-  Size get _size => MediaQuery.of(context).size;
-  Size get size => Size(_size.width, _size.height * .7);
-  Offset _offset = Offset.zero;
-  Offset _colorBoxOffset = Offset.zero;
-
-  void _updateColorBoxOffset(Offset offset) {
-    if (_colorBoxOffset == offset) return;
-    setState(() {
-      _colorBoxOffset = offset;
-    });
-  }
-
-  image_data.Image? image;
-  Future<void> _loadImage() async {
-    final Uint8List bytes = (await PlatformAssetBundle().load(
-      'assets/images/scr.png',
-    )).buffer.asUint8List();
-    image = image_data.decodePng(bytes);
-  }
-
-  image_data.Pixel pixel = image_data.Pixel.undefined;
-  Future<void> _getPixelAt(DragUpdateDetails details) async {
-    try {
-      if (image == null) return;
-
-      final Offset localPosition = details.localPosition;
-
-      final double wRatio = roundTo(localPosition.dx / size.width, 1, 0);
-      final double hRatio = roundTo(localPosition.dy / size.height, 1, 0);
-
-      final image_data.Pixel pixelAtPos = image!.getPixel(
-        (wRatio * image!.width).toInt(),
-        (hRatio * image!.height).toInt(),
-      );
-
-      pixel = pixelAtPos;
-
-      ControllerColor.of(context).setColor = FColor(
-        pixel.toMaterialColor().toARGB32(),
-      );
-
-      // Update the position of the picker
-      if (hRatio == 1 || wRatio == 1 || hRatio == 0 || wRatio == 0) return;
-      _offset = Offset(
-        localPosition.dx == 0 ? 0 : localPosition.dx - 5,
-        localPosition.dy == 0 ? 0 : localPosition.dy - 5,
-      );
-
-      setState(() {});
-    } catch (_) {}
-  }
-
-  @override
-  void initState() {
-    _loadImage();
-
-    super.initState();
-  }
+  Size get screenSize => MediaQuery.of(context).size;
+  Size get size => Size(screenSize.width, screenSize.height * .7);
 
   @override
   Widget build(context) {
+    final ControllerState state = ControllerImageColorPicker.of(context);
     return Scaffold(
       body: Center(
-        child: SizedBox(
-          height: size.height,
-          width: size.width,
-          child: LayoutBuilder(
-            builder: (_, ize) {
-              return Stack(
-                children: [
-                  GestureDetector(
-                    onHorizontalDragUpdate: (details) => _getPixelAt(details),
-                    onVerticalDragUpdate: (details) => _getPixelAt(details),
-                    onTapUp: (details) => _getPixelAt(
-                      DragUpdateDetails(
-                        globalPosition: details.globalPosition,
-                        localPosition: details.localPosition,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: screenSize.height * .12,
+              width: screenSize.width,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    WidgetColorViewBox(color: state.pickedColor),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        WidgetColorValuesBar(color: state.pickedColor),
+                        TextButton.icon(
+                          icon: Icon(Icons.close),
+                          label: Text('Close Image'),
+                          onPressed: state.reset,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(
+              width: size.width,
+              height: size.height,
+              child: Builder(
+                builder: (_) {
+                  if (state.isLoading) {
+                    return ComponentShimmer();
+                  }
+                  if (state.bytes == null) {
+                    return _buildImagePickButtons(state);
+                  }
+                  return Stack(
+                    children: [
+                      GestureDetector(
+                        onHorizontalDragUpdate: (details) =>
+                            state.getPixelAt(details, size),
+                        onVerticalDragUpdate: (details) =>
+                            state.getPixelAt(details, size),
+                        onTapUp: (details) => state.getPixelAt(
+                          DragUpdateDetails(
+                            globalPosition: details.globalPosition,
+                            localPosition: details.localPosition,
+                          ),
+                          size,
+                        ),
+                        child: Image.memory(
+                          state.bytes!,
+                          fit: BoxFit.fill,
+                          height: size.height,
+                          width: size.width,
+                        ),
                       ),
-                    ),
-                    child: Image.asset(
-                      'assets/images/scr.png',
-                      height: size.height,
-                      width: size.width,
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                  CustomPaint(
-                    painter: CustomPainterImpl(
-                      paints: (canvas, size) {
-                        canvas.drawRect(
-                          _offset & const Size(10, 10),
-                          Paint()
-                            ..strokeCap = StrokeCap.round
-                            ..style = PaintingStyle.stroke
-                            ..strokeWidth = 3
-                            ..color = Colors.white,
-                        );
-                      },
-                      shouldRepaintCanvas: true,
-                    ),
-                  ),
-                  Positioned(
-                    top: _colorBoxOffset.dy,
-                    left: _colorBoxOffset.dx,
-                    child: GestureDetector(
-                      onHorizontalDragUpdate: (details) =>
-                          _updateColorBoxOffset(details.globalPosition),
-                      onVerticalDragUpdate: (details) =>
-                          _updateColorBoxOffset(details.globalPosition),
-                      onTapUp: (details) =>
-                          _updateColorBoxOffset(details.globalPosition),
-                      child: WidgetColorViewBox(
-                        color: ControllerColor.of(context).color,
+                      // CustomPaint for better smoother experience
+                      CustomPaint(
+                        painter: CustomPainterImpl(
+                          paints: (canvas, __) {
+                            canvas.drawCircle(
+                              state.offset,
+                              10,
+                              Paint()
+                                ..color = Colors.white
+                                ..style = PaintingStyle.stroke
+                                ..strokeWidth = 2,
+                            );
+                            canvas.drawCircle(
+                              state.offset,
+                              3,
+                              Paint()
+                                ..color = Colors.white
+                                ..style = PaintingStyle.fill,
+                            );
+                          },
+                          shouldRepaintCanvas: true,
+                        ),
                       ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildImagePickButtons(ControllerState state) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ElevatedButton(
+          onPressed: () async {
+            state.bytes = await state.loadImageNetwork(context);
+            if (state.bytes == null) return;
+
+            setState(() {});
+          },
+          child: Text('Image Url'),
+        ),
+        const SizedBox(height: 5),
+        Text('OR'),
+        const SizedBox(height: 5),
+        TextButton(
+          onPressed: () async {
+            state.bytes = await state.loadImageLocal();
+            if (state.bytes == null) return;
+
+            setState(() {});
+          },
+          child: Text('Local Image'),
+        ),
+      ],
     );
   }
 }

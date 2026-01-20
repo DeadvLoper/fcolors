@@ -1,10 +1,16 @@
+import 'package:fcolors/controller/controller_app.dart';
 import 'package:fcolors/controller/controller_color.dart';
+import 'package:fcolors/controller/controller_image_color_picker.dart';
 import 'package:fcolors/core/theme.dart';
 import 'package:fcolors/ui/pages/page_home.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const App());
+  runApp(
+    ControllerApp(
+      child: ControllerImageColorPicker(child: ControllerColor(const App())),
+    ),
+  );
 }
 
 class App extends StatelessWidget {
@@ -12,23 +18,13 @@ class App extends StatelessWidget {
 
   @override
   Widget build(context) {
-    return ControllerColor(
-      MaterialApp(
-        // darkTheme: AppTheme.darkModeTheme,
-        theme: AppTheme.lightModeData.copyWith(
-          appBarTheme: AppBarThemeData().copyWith(
-            backgroundColor: AppTheme.colorScheme.primary,
-            foregroundColor: AppTheme.colorScheme.onPrimary,
-          ),
-          bottomNavigationBarTheme: BottomNavigationBarThemeData().copyWith(
-            backgroundColor: AppTheme.colorScheme.primary,
-            selectedItemColor: AppTheme.colorScheme.onPrimary,
-            unselectedItemColor: AppTheme.colorScheme.onPrimary.withAlpha(150),
-          ),
-        ),
-        title: 'FColors',
-        home: PageHome(),
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ControllerApp.of(context).themeMode == ThemeMode.dark
+          ? AppTheme.darkModeTheme
+          : AppTheme.lightModeData,
+      title: 'FColors',
+      home: PageHome(),
     );
   }
 }

@@ -43,7 +43,11 @@ class _WidgetSaturationBoxState extends State<WidgetSaturationBox> {
               width: 256,
               height: 256,
               decoration: BoxDecoration(
-                color: state.color.hueWithMaxSaturationAndValue,
+                color: FHSVColor(
+                  hue: state.hue,
+                  saturation: 1,
+                  value: 1,
+                ).toColor(),
                 image: const DecorationImage(
                   fit: BoxFit.fill,
                   image: AssetImage(

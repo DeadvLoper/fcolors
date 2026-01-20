@@ -1,3 +1,4 @@
+import 'package:fcolors/controller/controller_app.dart';
 import 'package:fcolors/controller/controller_color.dart';
 import 'package:fcolors/core/theme.dart';
 import 'package:fcolors/ui/pages/page_color_picker.dart';
@@ -15,6 +16,8 @@ class PageHome extends StatefulWidget {
 class _HomePageState extends State<PageHome> {
   int _index = 0;
 
+  ThemeData get theme => Theme.of(context);
+
   final List<Widget> _pages = [
     const PageImageColorPicker(),
     const PageColorPicker(),
@@ -26,10 +29,14 @@ class _HomePageState extends State<PageHome> {
 
   @override
   Widget build(context) {
-    final ControllerColorState state = ControllerColor.of(context);
+    final ControllerAppState state = ControllerApp.of(context);
+    final ControllerColorState colorPickerState = ControllerColor.of(context);
     return SafeArea(
       child: Scaffold(
         drawer: Drawer(
+          backgroundColor: state.themeMode == ThemeMode.dark
+              ? theme.colorScheme.inverseSurface
+              : theme.colorScheme.surface,
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Column(
@@ -41,15 +48,28 @@ class _HomePageState extends State<PageHome> {
                     border: Border.symmetric(horizontal: BorderSide()),
                   ),
                   child: ListTile(
-                    leading: Icon(Icons.sunny),
+                    leading: Icon(
+                      Icons.sunny,
+                      color: state.themeMode == ThemeMode.dark
+                          ? theme.colorScheme.onInverseSurface
+                          : theme.colorScheme.onSurface,
+                    ),
                     title: Text(
-                      'Theme',
+                      'Dark Mode',
                       style: TextStyle(
+                        color: state.themeMode == ThemeMode.dark
+                            ? theme.colorScheme.onInverseSurface
+                            : theme.colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
                       ),
                     ),
-                    trailing: Switch(value: false, onChanged: (v) {}),
+                    trailing: Switch(
+                      value: state.themeMode == ThemeMode.dark,
+                      onChanged: (t) => state.themeMode = t
+                          ? ThemeMode.dark
+                          : ThemeMode.light,
+                    ),
                   ),
                 ),
               ],
@@ -65,15 +85,15 @@ class _HomePageState extends State<PageHome> {
                 style: TextButton.styleFrom(
                   foregroundColor: AppTheme.colorScheme.onPrimary,
                 ),
-                child: Text(state.colorModel.name.toUpperCase()),
+                child: Text(colorPickerState.colorModel.name.toUpperCase()),
                 onPressed: () {
-                  final ColorModels currentModel = state.colorModel;
+                  final ColorModels currentModel = colorPickerState.colorModel;
                   final int newIndex =
                       // if last element, then reset back to the first
                       currentModel.index == ColorModels.values.length - 1
                       ? 0
                       : currentModel.index + 1;
-                  state.updateColorModel(ColorModels.values[newIndex]);
+                  colorPickerState.updateColorModel(ColorModels.values[newIndex]);
                 },
               ),
             ),
@@ -81,7 +101,7 @@ class _HomePageState extends State<PageHome> {
         ),
         body: Stack(
           children: [
-            _pages[_index],
+            _pages[_index], 
             Positioned(
               bottom: 10,
               left: 10,

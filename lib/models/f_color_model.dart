@@ -14,9 +14,6 @@ class FColor extends Color {
 
   FHSVColor get hsvColor => FHSVColor.fromRGB(r * 255, g * 255, b * 255);
 
-  Color get hueWithMaxSaturationAndValue =>
-      hsvColor.withHSV(s: 1, v: 1).toColor();
-
   Color get complimentaryColor {
     return FHSVColor(
       hue: ((hsvColor.hue + 180) - 360).abs(),

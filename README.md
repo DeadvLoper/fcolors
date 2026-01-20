@@ -1,6 +1,24 @@
-# fcolors
+# FColors
 
-A new Flutter project.
+FColors(FLutter Colors) is an easy to use multiple color format(HSV, RGB,HEX supported) color picker and explorer.
+
+# Preview
+![preview](preview/a.png)
+![preview](preview/b.png)
+![preview](preview/c.png)
+![preview](preview/d.png)
+![preview](preview/e.png)
+![preview](preview/f.png)
+
+# Features
+- Pick color from images.
+- Explore shades,tins,and tones of a color.
+- Output color in multiple fromats(i.e HEX,RGB,and HSV).
+- Input color in RGB.
+- Light/Dark mode.
+- Work with color's saturation/value, hue, and opacity.
+
+
 
 ## Getting Started
 

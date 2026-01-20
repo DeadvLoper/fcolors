@@ -14,6 +14,7 @@ void main() {
       final FHSVColor black = FHSVColor(hue: 0, saturation: 1, value: 0);
       // White is saturation at 0
       final FHSVColor white = FHSVColor(hue: 0, saturation: 0, value: 1);
+      final FHSVColor red2 = FHSVColor(hue: 360, saturation: 1, value: 1);
 
       expect(red.toColor().toARGB32(), 0xFFFF0000);
       expect(green.toColor().toARGB32(), 0xFF00FF00);
@@ -23,6 +24,7 @@ void main() {
       expect(magneta.toColor().toARGB32(), 0xFFFF00FF);
       expect(white.toColor().toARGB32(), 0xFFFFFFFF);
       expect(black.toColor().toARGB32(), 0xFF000000);
+      expect(red2.toColor().toARGB32(), 0xFFFF0000);
     });
     test('tests FHSVColor model.fromRGB method', () {
       final FHSVColor red = FHSVColor.fromRGB(255, 0, 0);

@@ -1,4 +1,5 @@
 import 'package:fcolors/controller/controller_color.dart';
+import 'package:fcolors/models/f_color_model.dart';
 import 'package:fcolors/ui/widgets/widget_color_values_bar.dart';
 import 'package:fcolors/ui/widgets/widget_color_view_box.dart';
 import 'package:fcolors/ui/widgets/widget_custom_color_input.dart';
@@ -74,7 +75,7 @@ class _PageState extends State<PageColorPicker> {
           const SizedBox(width: 5),
           Column(
             children: [
-              const WidgetColorValuesBar(),
+               WidgetColorValuesBar(color: ControllerColor.of(context).color,),
               TextButton(
                 onPressed: () {
                   showModalBottomSheet(
@@ -107,10 +108,18 @@ class _PageState extends State<PageColorPicker> {
       itemBuilder: (_, i) {
         return Padding(
           padding: const EdgeInsets.all(4.0),
-          child: Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(color: colors[i], shape: BoxShape.circle),
+          child: GestureDetector(
+            onTap: () {
+              ControllerColor.of(context).color = FColor(colors[i].toARGB32());
+            },
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: colors[i],
+                shape: BoxShape.circle,
+              ),
+            ),
           ),
         );
       },

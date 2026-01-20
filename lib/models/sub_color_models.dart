@@ -1,4 +1,3 @@
-
 import 'dart:math';
 
 import 'package:fcolors/models/f_color_model.dart';
@@ -81,7 +80,7 @@ class FHSVColor {
       < 4 => (minRgb, (negativeLinearGradient * rgbRange) + minRgb, maxRgb),
       < 5 => ((positiveLinearGradient * rgbRange) + minRgb, minRgb, maxRgb),
       < 6 => (maxRgb, minRgb, (negativeLinearGradient * rgbRange) + minRgb),
-      _ => (0, 0, 0),
+      _ => (maxRgb, 0, minRgb),
     };
 
     int r = (rgb.$1.toDouble() * 255).round();
@@ -97,5 +96,10 @@ class FHSVColor {
     color |= b;
 
     return FColor(color);
+  }
+
+  @override
+  String toString() {
+    return 'FHSV($hue,$saturation,$value)';
   }
 }
